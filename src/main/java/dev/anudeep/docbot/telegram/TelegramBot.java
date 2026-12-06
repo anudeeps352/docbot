@@ -34,6 +34,15 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer {
 
     @Override
     public void consume(Update update) {
+        try {
+            handle(update);
+        } catch (RuntimeException e) {
+            // The polling library would swallow this; log it (no message text) so failures are visible.
+            log.warn("Handling a Telegram update failed: {}: {}", e.getClass().getSimpleName(), e.getMessage());
+        }
+    }
+
+    private void handle(Update update) {
         if (!update.hasMessage() || !update.getMessage().hasText()) {
             return;
         }
@@ -46,16 +55,17 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer {
 
         String text = message.getText().strip();
         if (text.equals("/start") || text.equals("/help")) {
+            log.info("Owner sent {}", text);
             chat.sendText(HELP);
             return;
         }
 
+        log.info("Question from owner ({} chars)", text.length());
         Agent a = agent.getIfAvailable();
         if (a == null) {
             chat.sendText(NO_AGENT);
             return;
         }
-        log.info("Question from owner ({} chars)", text.length());
         chat.sendTyping();
         String reply;
         try {
@@ -65,5 +75,6 @@ public class TelegramBot implements LongPollingSingleThreadUpdateConsumer {
             reply = FAILED;
         }
         chat.sendText(reply);
+        log.info("Replied to owner ({} chars)", reply.length());
     }
 }

@@ -45,7 +45,7 @@ Goal: a thin end-to-end slice. No local OCR, no sync job, no fallbacks yet.
 - [x] System prompt with the rules in `docs/technical.md` (`prompts/system.txt`)
 
 **1d. Telegram**
-- [ ] `TelegramHandler` long-polling + owner-ID allowlist — code done (`TelegramBot`, `TelegramBotRunner`); tick after a live test
+- [x] `TelegramHandler` long-polling + owner-ID allowlist (`TelegramBot`, `TelegramBotRunner`; tested live 2026-12-06)
 - [ ] `SendDocTool` (download from Drive, send to chat) — code done; tick after a live test
 
 **1e. Evals**

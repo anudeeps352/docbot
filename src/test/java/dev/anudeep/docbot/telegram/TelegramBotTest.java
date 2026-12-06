@@ -81,6 +81,13 @@ class TelegramBotTest {
     }
 
     @Test
+    void sendFailureIsLoggedNotThrown() {
+        when(chat.isOwner(42L)).thenReturn(true);
+        org.mockito.Mockito.doThrow(new TelegramSendException("down", null)).when(chat).sendText(anyString());
+        bot(false).consume(text(42, "hi")); // must not throw
+    }
+
+    @Test
     void nonTextUpdatesAreIgnored() {
         bot(true).consume(new Update());
         verifyNoInteractions(chat, agent);
