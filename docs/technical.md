@@ -82,8 +82,8 @@ CREATE TABLE documents (
   title          TEXT,
   summary        TEXT,
   full_text      TEXT,
-  extractor      TEXT,                 -- pdfbox | glm-ocr | vision | manual
-  confidence     TEXT,                 -- high | low | needs_review
+  extractor      TEXT,                 -- pdfbox | glm-ocr | vision:<model> | filename | manual
+  confidence     TEXT,                 -- high | low | needs_review; null = not validated (Stage 1)
   created_at     TEXT DEFAULT CURRENT_TIMESTAMP,
   updated_at     TEXT
 );
@@ -127,7 +127,19 @@ Every extractor returns the same JSON, validated before storage:
 }
 ```
 
-Dates are ISO-8601 or `null`. A response that does not parse is a failed extraction.
+Dates are ISO-8601 or `null`. A response that does not parse is a failed extraction. `summary` must not contain ID numbers (it is returned unmasked by `search_docs`). An unknown `doc_type` is stored as `other`. Core fields and `other_fields` are stored as rows in `doc_fields`.
+
+## Ingestion (Stage 1)
+
+`Ingester` processes each file in the Drive folder:
+
+1. `modifiedTime` unchanged since the last run → skip.
+2. Not JPEG/PNG/GIF/WebP/PDF (e.g. HEIC, Google Docs) → skip.
+3. **File name suggests a type in `local-only-types`** (`LocalOnlyNameRule`: e.g. `PAN`, `pancard`, `aadhaar`/`aadhar`, `passport`) → store a stub row (`doc_type` from the name, `extractor = filename`, `confidence = needs_review`, no fields). The file is never downloaded or sent to a cloud model. Stage 2's local OCR fills in the fields.
+4. Otherwise download → PDFs: first page rendered to PNG at 150 DPI (PDFBox) → `deepseek-flash` vision call → store document and fields.
+
+The rule only sees names, so **name sensitive files clearly**. If the model reports a local-only type for a file the rule didn't catch, a warning is logged naming the Drive file id. One failing file does not stop the run. Password-protected PDFs fail with a clear message. Logs carry Drive file ids, never file names or contents.
+
 
 **Validation rules**
 
@@ -188,12 +200,16 @@ ID numbers in tool results are masked to the last 4 digits unless the tool is `s
 cp .env.example .env
 mvn -B verify
 mvn spring-boot:run
+mvn spring-boot:run -Dspring-boot.run.arguments=ingest   # one-shot ingest, then exit
 # or
 docker compose up --build
+docker compose run --rm docbot ingest
 docker compose --profile ocr up --build      # adds Ollama (M2)
 ```
 
-First run opens the Google OAuth consent URL in the logs; complete it once and the refresh token is saved in `GOOGLE_TOKENS_DIR`.
+**Google OAuth (first run).** Create an OAuth client of type *Desktop app* in Google Cloud Console, enable the Drive API, and save the client JSON at `GOOGLE_CREDENTIALS_PATH`. The first Drive call logs a consent URL; open it, approve read-only Drive access, and Google redirects to `http://localhost:8888/Callback`. The refresh token is then saved in `GOOGLE_TOKENS_DIR`. Do this first run with `mvn spring-boot:run` on your own machine (the callback can't reach a container), then copy `data/tokens` to the server.
+
+While the OAuth consent screen is in *Testing* status, Google expires refresh tokens after 7 days. For long-running use, set the app to *In production* (for a personal app this only shows an "unverified app" warning on consent).
 
 ## Deployment (Milestone 2)
 

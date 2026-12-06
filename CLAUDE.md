@@ -48,6 +48,9 @@ mvn -B verify
 # run locally (reads .env via your shell or IDE)
 mvn spring-boot:run
 
+# one-shot ingest of the Drive folder, then exit
+mvn spring-boot:run -Dspring-boot.run.arguments=ingest
+
 # run in Docker (app only)
 docker compose up --build
 

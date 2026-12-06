@@ -19,4 +19,5 @@ COPY --from=build /src/target/docbot-*.jar /app/docbot.jar
 USER docbot
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=60"
 VOLUME ["/app/data"]
-ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/docbot.jar"]
+# "$@" passes extra arguments through, e.g. `docker compose run --rm docbot ingest`
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/docbot.jar \"$@\"", "--"]

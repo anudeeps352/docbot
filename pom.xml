@@ -22,6 +22,32 @@
         <java.version>21</java.version>
     </properties>
 
+    <!-- The Google client libraries were each built against different google-http-client lines.
+         Pin the set Google's own libraries-bom 26.95.0 ships together, so Maven doesn't mix 1.x and 2.x. -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.google.http-client</groupId>
+                <artifactId>google-http-client-bom</artifactId>
+                <version>2.0.0</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.google.oauth-client</groupId>
+                <artifactId>google-oauth-client-bom</artifactId>
+                <version>1.39.0</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.google.api-client</groupId>
+                <artifactId>google-api-client</artifactId>
+                <version>2.9.3</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -42,12 +68,26 @@
             <artifactId>jackson-databind</artifactId>
         </dependency>
 
-        <!-- Stage 1 (latest on Maven Central, 2026-12-06):
-             - Telegram: org.telegram:telegrambots-longpolling + telegrambots-client 10.4.0
-             - Google Drive: com.google.apis:google-api-services-drive v3-rev20261106-2.9.2
-                             + com.google.oauth-client:google-oauth-client-jetty 1.39.0
-        -->
-        <!-- Stage 2: org.apache.pdfbox:pdfbox, OpenCV Java bindings -->
+        <!-- Google Drive (Stage 1). Versions: latest on Maven Central, 2026-12-06. -->
+        <dependency>
+            <groupId>com.google.apis</groupId>
+            <artifactId>google-api-services-drive</artifactId>
+            <version>v3-rev20261106-2.9.2</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.oauth-client</groupId>
+            <artifactId>google-oauth-client-jetty</artifactId>
+            <version>1.39.0</version>
+        </dependency>
+        <!-- PDFBox (pulled forward from Stage 2): render PDF pages to images for the vision model -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.8</version>
+        </dependency>
+
+        <!-- Stage 1d: org.telegram:telegrambots-longpolling + telegrambots-client 10.4.0 -->
+        <!-- Stage 2: OpenCV Java bindings -->
         <!-- Stage 3: Spring AI BOM 2.1.x (needs Boot 4) + MCP server starter -->
 
         <dependency>

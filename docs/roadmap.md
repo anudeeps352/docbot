@@ -33,10 +33,10 @@ Goal: a thin end-to-end slice. No local OCR, no sync job, no fallbacks yet.
 - [x] `LlmClient` interface + `DeepSeekClient` (chat with tools, image input); tested against a fake server, not yet the live API
 
 **1b. Ingestion (one-shot command)**
-- [ ] `DriveClient`: OAuth, list folder, download file
+- [ ] `DriveClient`: OAuth, list folder, download file — code done; tick after the first live OAuth run
 - [ ] Put 10 real documents in the Drive folder: 5 easy (PAN, payslip, digital PDFs), 5 hard (marksheet, Aadhaar photo, stamped certificate)
-- [ ] `VisionExtractor`: file → `deepseek-flash` → extraction JSON
-- [ ] `ingest` CLI command: process every file once, store results
+- [ ] `VisionExtractor`: file → `deepseek-flash` → extraction JSON — code done (PDFs: first page via PDFBox; local-only names never sent); tick after a live run
+- [x] `ingest` CLI command: process every file once, store results
 - [ ] Check all 10 rows by hand; note extraction errors
 
 **1c. Agent (written by me)**

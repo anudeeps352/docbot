@@ -6,11 +6,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 ## [Unreleased]
 
 ### Added
+- `ingest` command: one-shot Drive folder → vision extraction → SQLite, skipping unchanged files.
+- `DriveClient` (read-only OAuth installed-app flow), `VisionExtractor`, PDF first-page rendering (PDFBox).
+- Stage 1 privacy guard: files named like a local-only type (PAN, Aadhaar, passport) are stored as stubs and never sent to a cloud model.
 - `DocumentStore`: SQLite upsert/read of documents and fields, keyword search, agent run log.
 - `LlmClient` interface, message/tool types and `DeepSeekClient` (plain HTTP, tool calling, image input).
 - SQLite connection enables foreign keys, WAL and a busy timeout.
 
 ### Changed
+- Docker entrypoint passes arguments through (`docker compose run --rm docbot ingest`).
 - Upgraded to Spring Boot 4.2.0 and Jackson 3; dependency versions verified against Maven Central (ADR 0006).
 
 ## [0.0.1] - 2026-12-06
