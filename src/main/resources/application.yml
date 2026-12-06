@@ -37,3 +37,6 @@ docbot:
 logging:
   level:
     dev.anudeep.docbot: INFO
+    # PDFBox warns about PDFs it repairs on the fly (e.g. "found wrong object number"); not actionable.
+    org.apache.pdfbox: ERROR
+    org.apache.fontbox: ERROR
