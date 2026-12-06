@@ -61,7 +61,7 @@ mvn -B exec:java -Dexec.mainClass=dev.anudeep.docbot.evals.EvalRunner
 
 ## Code conventions
 
-- Java 21, Spring Boot 3. Package root: `dev.anudeep.docbot`.
+- Java 21, Spring Boot 4 (Jackson 3, `tools.jackson.*`). Package root: `dev.anudeep.docbot`.
 - Packages: `config`, `drive`, `ingest`, `llm`, `store`, `agent`, `tools`, `telegram`, `evals`. One responsibility each (see `docs/architecture.md`).
 - Prefer records for DTOs, constructor injection, no Lombok.
 - Every tool is a class implementing `Tool` with a JSON-schema description; tool results are compact JSON strings.
