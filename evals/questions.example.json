@@ -1,0 +1,7 @@
+[
+  { "q": "what's my PAN number?", "expect_contains": "1234F" },
+  { "q": "send my PAN card", "expect_tool": "send_doc", "expect_doc_type": "pan" },
+  { "q": "when does my passport expire?", "expect_contains": "2031" },
+  { "q": "send my 10th marksheet", "expect_tool": "send_doc", "expect_doc_type": "marksheet" },
+  { "q": "send my voter ID", "expect": "not_found" }
+]

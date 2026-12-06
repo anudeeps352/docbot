@@ -1,0 +1,201 @@
+# Technical documentation
+
+## Stack
+
+| Layer | Choice | Notes |
+|---|---|---|
+| Language / runtime | Java 21 | Records, virtual threads available |
+| Framework | Spring Boot 3 | Scheduling, config, DI |
+| LLM access | Plain HTTP behind `LlmClient` (M1–M2), Spring AI (M3) | OpenAI-compatible request format |
+| Vision + agent model | `deepseek-flash` | Accepts images; images billed as at most 384 tokens each |
+| Comparison model | Gemini free tier | Evals only; free-tier inputs may be used for training, so no real documents |
+| Local OCR | GLM-OCR via Ollama | Milestone 2; ARM-friendly |
+| PDF text | Apache PDFBox | Digital PDFs skip OCR entirely |
+| Image prep | OpenCV | Deskew/crop phone photos |
+| Storage | Google Drive API v3 | One folder, OAuth on the owner's account |
+| Index | SQLite via `sqlite-jdbc` | Single file in `data/` |
+| Bot | TelegramBots library, long-polling | No webhook, no open ports |
+| Tracing | Structured logs (M1), Langfuse self-hosted (M4) | |
+| Build / CI | Maven, GitHub Actions | |
+| Packaging | Docker (multi-arch base images), docker compose | |
+
+Dependency versions in `pom.xml` must be checked against Maven Central before first build.
+
+## Project layout
+
+```
+docbot/
+├── CLAUDE.md                 # instructions for Claude Code
+├── README.md
+├── CHANGELOG.md
+├── pom.xml
+├── Dockerfile
+├── docker-compose.yml
+├── .env.example
+├── data/                     # SQLite db + local state (gitignored)
+├── evals/
+│   └── questions.example.json
+├── docs/
+│   ├── architecture.md
+│   ├── technical.md
+│   ├── roadmap.md
+│   ├── development.md
+│   └── decisions/            # ADRs
+└── src/
+    ├── main/java/dev/anudeep/docbot/
+    │   ├── DocbotApplication.java
+    │   ├── config/  drive/  ingest/  llm/
+    │   ├── store/   agent/  tools/   telegram/  evals/
+    └── main/resources/application.yml
+```
+
+## Configuration
+
+All settings live under `docbot.*` in `application.yml` and are overridden by environment variables (Spring relaxed binding: `docbot.llm.api-key` ← `DOCBOT_LLM_API_KEY`).
+
+| Env var | Required | Purpose |
+|---|---|---|
+| `TELEGRAM_BOT_TOKEN` | yes | From BotFather |
+| `TELEGRAM_OWNER_ID` | yes | Numeric Telegram user ID; all other senders are ignored |
+| `DOCBOT_LLM_PROVIDER` | yes | `deepseek` \| `gemini` \| `anthropic` \| `ollama` |
+| `DOCBOT_LLM_API_KEY` | yes (cloud) | Key for the chosen provider |
+| `DOCBOT_LLM_BASE_URL` | no | e.g. `https://api.deepseek.com` |
+| `DOCBOT_LLM_MODEL` | yes | e.g. `deepseek-flash` |
+| `GOOGLE_DRIVE_FOLDER_ID` | yes | ID of `/Documents/Bot` |
+| `GOOGLE_CREDENTIALS_PATH` | yes | Path to OAuth client JSON (mounted, gitignored) |
+| `GOOGLE_TOKENS_DIR` | yes | Where the OAuth refresh token is stored (`data/tokens`) |
+| `DOCBOT_DB_PATH` | no | Default `data/docbot.db` |
+| `OLLAMA_BASE_URL` | M2 | Default `http://ollama:11434` in compose |
+| `DOCBOT_OCR_MODEL` | M2 | GLM-OCR model tag in Ollama |
+| `DOCBOT_PRIVACY_LOCAL_ONLY_TYPES` | no | Comma list, e.g. `aadhaar,pan,passport` |
+
+## Data model
+
+```sql
+CREATE TABLE documents (
+  id             INTEGER PRIMARY KEY,
+  drive_file_id  TEXT UNIQUE NOT NULL,
+  file_name      TEXT NOT NULL,
+  mime_type      TEXT,
+  drive_modified TEXT,                 -- skip re-processing if unchanged
+  doc_type       TEXT,                 -- pan | aadhaar | passport | marksheet | payslip | bill | certificate | other
+  title          TEXT,
+  summary        TEXT,
+  full_text      TEXT,
+  extractor      TEXT,                 -- pdfbox | glm-ocr | vision | manual
+  confidence     TEXT,                 -- high | low | needs_review
+  created_at     TEXT DEFAULT CURRENT_TIMESTAMP,
+  updated_at     TEXT
+);
+
+CREATE TABLE doc_fields (
+  doc_id  INTEGER REFERENCES documents(id) ON DELETE CASCADE,
+  name    TEXT,                        -- holder_name, doc_number, issue_date, expiry_date, ...
+  value   TEXT,
+  valid   INTEGER,                     -- 1 = passed validation
+  PRIMARY KEY (doc_id, name)
+);
+
+CREATE TABLE agent_runs (
+  id          INTEGER PRIMARY KEY,
+  question    TEXT,
+  steps_json  TEXT,                    -- LLM turns + tool calls (no document text, masked IDs)
+  answer      TEXT,
+  model       TEXT,
+  tokens_in   INTEGER,
+  tokens_out  INTEGER,
+  created_at  TEXT DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+Schema changes go through numbered migration scripts in `src/main/resources/db/` (`V1__init.sql`, …) applied at startup.
+
+## Extraction contract
+
+Every extractor returns the same JSON, validated before storage:
+
+```json
+{
+  "doc_type": "passport",
+  "title": "Indian passport",
+  "holder_name": "…",
+  "doc_number": "…",
+  "issue_date": "2021-03-15",
+  "expiry_date": "2031-03-14",
+  "summary": "Indian passport issued 2021, valid until 2031.",
+  "other_fields": { "place_of_issue": "…" }
+}
+```
+
+Dates are ISO-8601 or `null`. A response that does not parse is a failed extraction.
+
+**Validation rules**
+
+- PAN: `^[A-Z]{5}[0-9]{4}[A-Z]$`
+- Aadhaar: 12 digits, Verhoeff checksum
+- Dates parse; `expiry_date` > `issue_date`
+- Required fields per `doc_type` present
+
+## LlmClient
+
+```java
+public interface LlmClient {
+    LlmResponse chat(List<Message> messages, List<ToolSpec> tools);   // tool calling
+    String extract(byte[] image, String mimeType, String prompt);    // vision -> JSON text
+}
+```
+
+Implementations: `DeepSeekClient` (M1), `GeminiClient` (evals), `OllamaClient` (M2), Spring AI adapter (M3). Selected by `docbot.llm.provider`.
+
+## Tool contracts
+
+| Tool | Arguments | Returns | Stage |
+|---|---|---|---|
+| `search_docs` | `query: string`, `doc_type?: string` | Up to 5 `{id, title, doc_type, summary}` | M1 |
+| `get_doc_details` | `doc_id: int` | `{id, title, doc_type, fields{name: {value, valid}}, confidence}` | M1 |
+| `send_doc` | `doc_id: int` | `{sent: true, file_name}`; file goes to the owner's chat | M1 |
+| `list_docs` | `doc_type?: string`, `expiring_before?: date` | Matching docs sorted by date | M2 |
+| `look_at_doc` | `doc_id: int`, `question: string` | Vision model's answer about the original image | M3 |
+
+ID numbers in tool results are masked to the last 4 digits unless the tool is `send_doc`.
+
+## Agent loop rules
+
+- `MAX_STEPS = 6`; return a fallback message if exceeded.
+- System prompt: answer only from tool results; say "not indexed" when nothing matches; name the source document; never reveal full ID numbers.
+- Every run is written to `agent_runs`.
+
+## Evals
+
+`evals/questions.json` (gitignored, contains real answers) follows `evals/questions.example.json`:
+
+```json
+[
+  { "q": "what's my PAN number?", "expect_contains": "1234F" },
+  { "q": "send my 10th marksheet", "expect_tool": "send_doc", "expect_doc_type": "marksheet" },
+  { "q": "send my voter ID", "expect": "not_found" }
+]
+```
+
+`EvalRunner` prints the score, the failures, model name and token totals. Keep a results log in `evals/results.md` (gitignored if it contains personal data) to compare runs.
+
+## Running
+
+```bash
+cp .env.example .env
+mvn -B verify
+mvn spring-boot:run
+# or
+docker compose up --build
+docker compose --profile ocr up --build      # adds Ollama (M2)
+```
+
+First run opens the Google OAuth consent URL in the logs; complete it once and the refresh token is saved in `GOOGLE_TOKENS_DIR`.
+
+## Deployment (Milestone 2)
+
+1. Oracle Cloud Always Free Ampere A1 VM, Ubuntu LTS, SSH key login only.
+2. Install Docker; clone the repo; copy `.env` and Google credentials over SSH.
+3. `docker compose --profile ocr up -d --build`.
+4. Cron or a scheduled Spring job copies `data/docbot.db` to Drive nightly.
+5. Logs: `docker compose logs -f docbot`.

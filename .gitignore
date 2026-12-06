@@ -1,0 +1,32 @@
+# Build
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Secrets and personal data - never commit
+.env
+.env.*
+!.env.example
+credentials*.json
+client_secret*.json
+*.pem
+*.key
+data/*
+!data/.gitkeep
+evals/questions.json
+evals/results.md
+samples/
+
+# Logs
+*.log
+logs/
+secrets/*
+!secrets/.gitkeep

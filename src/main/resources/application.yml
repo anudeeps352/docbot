@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: docbot
+  datasource:
+    url: jdbc:sqlite:${docbot.db.path}
+    driver-class-name: org.sqlite.JDBC
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/V1__init.sql
+
+docbot:
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    owner-id: ${TELEGRAM_OWNER_ID:0}
+  llm:
+    provider: ${DOCBOT_LLM_PROVIDER:deepseek}
+    base-url: ${DOCBOT_LLM_BASE_URL:https://api.deepseek.com}
+    model: ${DOCBOT_LLM_MODEL:deepseek-flash}
+    api-key: ${DOCBOT_LLM_API_KEY:}
+  drive:
+    folder-id: ${GOOGLE_DRIVE_FOLDER_ID:}
+    credentials-path: ${GOOGLE_CREDENTIALS_PATH:secrets/credentials.json}
+    tokens-dir: ${GOOGLE_TOKENS_DIR:data/tokens}
+  db:
+    path: ${DOCBOT_DB_PATH:data/docbot.db}
+  ocr:
+    ollama-base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+    model: ${DOCBOT_OCR_MODEL:}
+  privacy:
+    local-only-types: ${DOCBOT_PRIVACY_LOCAL_ONLY_TYPES:aadhaar,pan,passport}
+
+logging:
+  level:
+    dev.anudeep.docbot: INFO

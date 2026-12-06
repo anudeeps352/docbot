@@ -1,0 +1,23 @@
+name: docbot
+
+services:
+  docbot:
+    build: .
+    image: docbot:${DOCBOT_VERSION:-dev}
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      - ./secrets:/app/secrets:ro
+    restart: unless-stopped
+    # No ports: Telegram long-polling needs no inbound access.
+
+  # Stage 2: local OCR. Start with: docker compose --profile ocr up -d
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ocr"]
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  ollama-models:
