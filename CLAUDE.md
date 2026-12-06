@@ -18,6 +18,7 @@ It is also a **learning project**. The goal is for me (the owner) to understand 
 | **Stage-wise implementation plan + current stage** | `docs/roadmap.md` |
 | Branching, commits, versioning, releases | `docs/development.md` |
 | Why key decisions were made | `docs/decisions/` (ADRs) |
+| How to write `AgentLoop` (step by step) | `docs/guides/agent-loop.md` |
 | Release history | `CHANGELOG.md` |
 
 **Before starting any feature, open `docs/roadmap.md`, find the current stage (marked `CURRENT`) and work only on unchecked items in that stage** unless I ask otherwise. Tick items off (`- [x]`) when they are done and tested.

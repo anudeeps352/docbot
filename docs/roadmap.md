@@ -41,7 +41,7 @@ Goal: a thin end-to-end slice. No local OCR, no sync job, no fallbacks yet.
 
 **1c. Agent (written by me)**
 - [x] `Tool` interface + `SearchDocsTool`, `GetDocDetailsTool` (+ `ToolRegistry`, ID masking)
-- [ ] `AgentLoop` hand-written, console mode first, logs every step  ← *mine*
+- [ ] `AgentLoop` hand-written, console mode first, logs every step  ← *mine* (guide: [guides/agent-loop.md](guides/agent-loop.md); console: `ask <question>`)
 - [x] System prompt with the rules in `docs/technical.md` (`prompts/system.txt`)
 
 **1d. Telegram**
