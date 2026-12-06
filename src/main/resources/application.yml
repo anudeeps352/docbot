@@ -3,7 +3,7 @@ spring:
     name: docbot
   # Local runs: read KEY=VALUE pairs from .env (Docker passes them as env vars instead).
   config:
-    import: optional:file:.env[.properties]
+    import: optional:file:${DOCBOT_ENV_FILE:.env}[.properties]
   datasource:
     # foreign_keys: SQLite ignores ON DELETE CASCADE without it. WAL + busy_timeout: sync job and agent can share the file.
     url: jdbc:sqlite:${docbot.db.path}?foreign_keys=on&journal_mode=WAL&busy_timeout=5000

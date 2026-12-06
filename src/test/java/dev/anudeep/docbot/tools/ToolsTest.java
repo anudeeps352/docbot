@@ -101,8 +101,8 @@ class ToolsTest {
     @Test
     void registryExposesBothToolsWithValidSchemas() {
         assertThat(registry.find("search_docs")).containsSame(search);
-        assertThat(registry.find("send_doc")).isEmpty();
-        assertThat(registry.specs()).extracting(s -> s.name()).contains("search_docs", "get_doc_details");
+        assertThat(registry.find("look_at_doc")).isEmpty();
+        assertThat(registry.specs()).extracting(s -> s.name()).contains("search_docs", "get_doc_details", "send_doc");
         registry.specs().forEach(s -> assertThat(json(s.parametersSchema()).path("type").asString()).isEqualTo("object"));
     }
 }

@@ -49,12 +49,11 @@ public class GetDocDetailsTool implements Tool {
         if (parsed.isEmpty()) {
             return ToolJson.error("arguments must be a JSON object");
         }
-        JsonNode id = parsed.get().path("doc_id");
-        // Models sometimes send numbers as strings ("3"); accept both.
-        if (!(id.isIntegralNumber() || (id.isString() && id.asString().matches("\\d+")))) {
+        var id = ToolJson.docId(parsed.get(), "doc_id");
+        if (id.isEmpty()) {
             return ToolJson.error("'doc_id' (integer) is required");
         }
-        long docId = id.asLong();
+        long docId = id.getAsLong();
         Optional<Document> doc = store.findById(docId);
         if (doc.isEmpty()) {
             return ToolJson.error("no document with id " + docId);

@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 ## [Unreleased]
 
 ### Added
+- Telegram bot (long polling, owner-only) and the `send_doc` tool; `Agent` interface for the agent loop to implement.
 - Agent tools `search_docs` and `get_doc_details` with ID masking, a tool registry and the system prompt.
 - `ingest` command: one-shot Drive folder → vision extraction → SQLite, skipping unchanged files.
 - `DriveClient` (read-only OAuth installed-app flow), `VisionExtractor`, PDF first-page rendering (PDFBox).
@@ -15,6 +16,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - SQLite connection enables foreign keys, WAL and a busy timeout.
 
 ### Changed
+- Tests never read `.env` (`DOCBOT_ENV_FILE`).
 - New doc types `voter_id` and `bank`; both are local-only by default and caught by the file-name rule.
 - Local runs read settings from `.env` in the project folder.
 - Docker entrypoint passes arguments through (`docker compose run --rm docbot ingest`).

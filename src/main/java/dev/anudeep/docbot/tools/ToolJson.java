@@ -27,6 +27,15 @@ final class ToolJson {
         }
     }
 
+    /** A document id argument; models sometimes send numbers as strings ("3"), so accept both. */
+    static java.util.OptionalLong docId(JsonNode args, String name) {
+        JsonNode id = args.path(name);
+        if (id.isIntegralNumber() || (id.isString() && id.asString().matches("\\d{1,18}"))) {
+            return java.util.OptionalLong.of(id.asLong());
+        }
+        return java.util.OptionalLong.empty();
+    }
+
     static String error(String message) {
         return JSON.createObjectNode().put("error", message).toString();
     }

@@ -86,7 +86,17 @@
             <version>3.0.8</version>
         </dependency>
 
-        <!-- Stage 1d: org.telegram:telegrambots-longpolling + telegrambots-client 10.4.0 -->
+        <!-- Telegram (Stage 1d): long polling, no webhook. Latest on Maven Central, 2026-12-06. -->
+        <dependency>
+            <groupId>org.telegram</groupId>
+            <artifactId>telegrambots-longpolling</artifactId>
+            <version>10.4.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.telegram</groupId>
+            <artifactId>telegrambots-client</artifactId>
+            <version>10.4.0</version>
+        </dependency>
         <!-- Stage 2: OpenCV Java bindings -->
         <!-- Stage 3: Spring AI BOM 2.1.x (needs Boot 4) + MCP server starter -->
 
@@ -103,6 +113,16 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <!-- Tests must never see the real .env (API keys, bot token): point them at a file that doesn't exist. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <DOCBOT_ENV_FILE>target/no-env-in-tests</DOCBOT_ENV_FILE>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
         </plugins>
     </build>

@@ -57,6 +57,7 @@ All settings live under `docbot.*` in `application.yml` and are overridden by en
 |---|---|---|
 | `TELEGRAM_BOT_TOKEN` | yes | From BotFather |
 | `TELEGRAM_OWNER_ID` | yes | Numeric Telegram user ID; all other senders are ignored |
+| `DOCBOT_ENV_FILE` | no | Local settings file to import, default `.env`. Tests point it at a missing file so they never see real keys |
 | `DOCBOT_LLM_PROVIDER` | yes | `deepseek` \| `gemini` \| `anthropic` \| `ollama` |
 | `DOCBOT_LLM_API_KEY` | yes (cloud) | Key for the chosen provider |
 | `DOCBOT_LLM_BASE_URL` | no | e.g. `https://api.deepseek.com` |
@@ -177,6 +178,10 @@ ID numbers in tool results are masked to the last 4 characters unless the tool i
 Conventions (`dev.anudeep.docbot.tools`): every tool implements `Tool` (name, description, JSON-Schema parameters, `execute(argumentsJson) → JSON string`). Results are compact JSON with null values left out. `search_docs` returns a JSON array (`[]` when nothing matches). Bad arguments return `{"error": "..."}` so the model can correct itself. `ToolRegistry` only looks tools up by name; handling unknown tools and exceptions is the agent loop's job.
 
 The system prompt lives in `src/main/resources/prompts/system.txt` (`{today}` is filled in by `SystemPrompt`).
+
+## Telegram (Stage 1)
+
+`TelegramBotRunner` starts long polling after startup (not for `ingest`, and not when the token or owner id is missing). `TelegramBot` answers only messages from `TELEGRAM_OWNER_ID`; other senders get no reply. `/start` and `/help` show a short help text; any other text goes to the `Agent` bean (`agent.Agent`, implemented by `AgentLoop`) and the answer is sent back, split at Telegram's 4096-character limit. Until an `Agent` bean exists, the bot replies that the agent isn't written yet. `send_doc` downloads the file from Drive and sends it to the owner's chat through `OwnerChat`; the file never passes through the model. Message text is never logged.
 
 ## Agent loop rules
 
