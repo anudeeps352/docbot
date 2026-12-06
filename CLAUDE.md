@@ -51,6 +51,9 @@ mvn spring-boot:run
 # one-shot ingest of the Drive folder, then exit
 mvn spring-boot:run -Dspring-boot.run.arguments=ingest
 
+# ask the agent one question in the terminal (console mode)
+mvn spring-boot:run "-Dspring-boot.run.arguments=ask what is my date of birth"
+
 # run in Docker (app only)
 docker compose up --build
 

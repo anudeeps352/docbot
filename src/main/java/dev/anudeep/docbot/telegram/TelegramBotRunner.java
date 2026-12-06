@@ -1,6 +1,7 @@
 package dev.anudeep.docbot.telegram;
 
 import dev.anudeep.docbot.config.DocbotProperties;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
@@ -11,7 +12,7 @@ import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
 
 /**
  * Starts long polling after startup (no webhook, no open ports: ADR 0004). Skipped for the
- * {@code ingest} command and when the token or owner id is not configured.
+ * {@code ingest} and {@code ask} commands and when the token or owner id is not configured.
  */
 @Component
 public class TelegramBotRunner implements ApplicationRunner, DisposableBean {
@@ -31,7 +32,9 @@ public class TelegramBotRunner implements ApplicationRunner, DisposableBean {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        if (args.getNonOptionArgs().contains("ingest")) {
+        // One-shot commands run and exit; they must not start polling.
+        List<String> cmd = args.getNonOptionArgs();
+        if (!cmd.isEmpty() && (cmd.get(0).equals("ingest") || cmd.get(0).equals("ask"))) {
             return;
         }
         if (!chat.isConfigured()) {

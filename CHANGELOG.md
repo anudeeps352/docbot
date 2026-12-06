@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 ## [Unreleased]
 
 ### Added
+- Console mode: `ask <question>` runs the agent once in the terminal.
 - Telegram bot (long polling, owner-only) and the `send_doc` tool; `Agent` interface for the agent loop to implement.
 - Agent tools `search_docs` and `get_doc_details` with ID masking, a tool registry and the system prompt.
 - `ingest` command: one-shot Drive folder → vision extraction → SQLite, skipping unchanged files.
