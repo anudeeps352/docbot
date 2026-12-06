@@ -34,10 +34,10 @@ Goal: a thin end-to-end slice. No local OCR, no sync job, no fallbacks yet.
 
 **1b. Ingestion (one-shot command)**
 - [x] `DriveClient`: OAuth, list folder, download file
-- [ ] Put 10 real documents in the Drive folder: 5 easy (PAN, payslip, digital PDFs), 5 hard (marksheet, Aadhaar photo, stamped certificate)
+- [x] Put 10 real documents in the Drive folder: 5 easy (PAN, payslip, digital PDFs), 5 hard (marksheet, Aadhaar photo, stamped certificate) — used an existing folder instead: 52 indexed (49 via vision, 3 local-only stubs)
 - [x] `VisionExtractor`: file → `deepseek-flash` → extraction JSON (PDFs: first page via PDFBox; local-only names never sent)
 - [x] `ingest` CLI command: process every file once, store results
-- [ ] Check all 10 rows by hand; note extraction errors
+- [x] Check all 10 rows by hand; note extraction errors — 2026-12-06: 10-doc sample looked over by owner, no errors noted (not scored per field). Voter IDs and bank docs had gone to the cloud as `other`: added `voter_id`/`bank` types, made them local-only, relabelled existing rows
 
 **1c. Agent (written by me)**
 - [x] `Tool` interface + `SearchDocsTool`, `GetDocDetailsTool` (+ `ToolRegistry`, ID masking)
