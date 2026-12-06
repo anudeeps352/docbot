@@ -32,7 +32,7 @@ docbot:
     ollama-base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
     model: ${DOCBOT_OCR_MODEL:}
   privacy:
-    local-only-types: ${DOCBOT_PRIVACY_LOCAL_ONLY_TYPES:aadhaar,pan,passport}
+    local-only-types: ${DOCBOT_PRIVACY_LOCAL_ONLY_TYPES:aadhaar,pan,passport,voter_id,bank}
 
 logging:
   level:

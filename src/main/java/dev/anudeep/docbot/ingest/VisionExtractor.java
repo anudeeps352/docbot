@@ -15,7 +15,9 @@ public class VisionExtractor {
             You are reading one personal document from India: an ID card, marksheet, payslip, bill or certificate.
             Reply with ONLY a JSON object, no prose and no code fences, with exactly these keys:
             {
-              "doc_type": one of "pan", "aadhaar", "passport", "marksheet", "payslip", "bill", "certificate", "other",
+              "doc_type": one of "pan", "aadhaar", "passport", "voter_id", "bank", "marksheet", "payslip", "bill",
+                          "certificate", "other" ("voter_id" = Elector Photo Identity Card; "bank" = passbook,
+                          bank statement or account letter),
               "title": a short human title, e.g. "Class 10 marksheet" or "March 2025 payslip",
               "holder_name": the person's name as printed, or null,
               "doc_number": the main ID, registration, roll or account number as printed, or null,

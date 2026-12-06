@@ -25,15 +25,20 @@ public class LocalOnlyNameRule {
 
     /** Whole-word keywords per type. */
     private static final Map<String, Set<String>> WORDS = Map.of(
-            "pan", Set.of("pan", "pancard", "epan"));
+            "pan", Set.of("pan", "pancard", "epan"),
+            "voter_id", Set.of("epic"),
+            "bank", Set.of("bank", "sbi", "hdfc", "icici", "axis", "ifsc"));
 
     /** Substring keywords per type. */
     private static final Map<String, Set<String>> SUBSTRINGS = Map.of(
             "aadhaar", Set.of("aadhaar", "aadhar", "adhaar", "adhar", "uidai"),
-            "passport", Set.of("passport"));
+            "passport", Set.of("passport"),
+            "voter_id", Set.of("voter", "elector", "election"),
+            "bank", Set.of("passbook", "cheque", "bankstatement"));
 
     private static final Map<String, String> LABELS = Map.of(
-            "pan", "PAN card", "aadhaar", "Aadhaar card", "passport", "Passport");
+            "pan", "PAN card", "aadhaar", "Aadhaar card", "passport", "Passport",
+            "voter_id", "Voter ID card", "bank", "Bank document");
 
     private final List<String> localOnlyTypes;
 

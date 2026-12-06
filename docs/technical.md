@@ -67,7 +67,7 @@ All settings live under `docbot.*` in `application.yml` and are overridden by en
 | `DOCBOT_DB_PATH` | no | Default `data/docbot.db` |
 | `OLLAMA_BASE_URL` | M2 | Default `http://ollama:11434` in compose |
 | `DOCBOT_OCR_MODEL` | M2 | GLM-OCR model tag in Ollama |
-| `DOCBOT_PRIVACY_LOCAL_ONLY_TYPES` | no | Comma list, e.g. `aadhaar,pan,passport` |
+| `DOCBOT_PRIVACY_LOCAL_ONLY_TYPES` | no | Comma list; default `aadhaar,pan,passport,voter_id,bank` |
 
 ## Data model
 
@@ -78,7 +78,7 @@ CREATE TABLE documents (
   file_name      TEXT NOT NULL,
   mime_type      TEXT,
   drive_modified TEXT,                 -- skip re-processing if unchanged
-  doc_type       TEXT,                 -- pan | aadhaar | passport | marksheet | payslip | bill | certificate | other
+  doc_type       TEXT,                 -- pan | aadhaar | passport | voter_id | bank | marksheet | payslip | bill | certificate | other
   title          TEXT,
   summary        TEXT,
   full_text      TEXT,
@@ -135,7 +135,7 @@ Dates are ISO-8601 or `null`. A response that does not parse is a failed extract
 
 1. `modifiedTime` unchanged since the last run → skip.
 2. Not JPEG/PNG/GIF/WebP/PDF (e.g. HEIC, Google Docs) → skip.
-3. **File name suggests a type in `local-only-types`** (`LocalOnlyNameRule`: e.g. `PAN`, `pancard`, `aadhaar`/`aadhar`, `passport`) → store a stub row (`doc_type` from the name, `extractor = filename`, `confidence = needs_review`, no fields). The file is never downloaded or sent to a cloud model. Stage 2's local OCR fills in the fields.
+3. **File name suggests a type in `local-only-types`** (`LocalOnlyNameRule`: e.g. `PAN`, `pancard`, `aadhaar`/`aadhar`, `passport`, `voter`/`EPIC`/`elector`, `bank`/`passbook`/`cheque`/bank names) → store a stub row (`doc_type` from the name, `extractor = filename`, `confidence = needs_review`, no fields). The file is never downloaded or sent to a cloud model. Stage 2's local OCR fills in the fields.
 4. Otherwise download → PDFs: first page rendered to PNG at 150 DPI (PDFBox) → `deepseek-flash` vision call → store document and fields.
 
 The rule only sees names, so **name sensitive files clearly**. If the model reports a local-only type for a file the rule didn't catch, a warning is logged naming the Drive file id. One failing file does not stop the run. Password-protected PDFs fail with a clear message. Logs carry Drive file ids, never file names or contents.

@@ -15,6 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 - SQLite connection enables foreign keys, WAL and a busy timeout.
 
 ### Changed
+- New doc types `voter_id` and `bank`; both are local-only by default and caught by the file-name rule.
 - Local runs read settings from `.env` in the project folder.
 - Docker entrypoint passes arguments through (`docker compose run --rm docbot ingest`).
 - Upgraded to Spring Boot 4.2.0 and Jackson 3; dependency versions verified against Maven Central (ADR 0006).

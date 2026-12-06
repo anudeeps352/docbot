@@ -25,7 +25,7 @@ public record ExtractionResult(
         Map<String, String> otherFields) {
 
     public static final Set<String> DOC_TYPES =
-            Set.of("pan", "aadhaar", "passport", "marksheet", "payslip", "bill", "certificate", "other");
+            Set.of("pan", "aadhaar", "passport", "voter_id", "bank", "marksheet", "payslip", "bill", "certificate", "other");
 
     private static final ObjectMapper JSON = JsonMapper.builder().build();
 
