@@ -40,9 +40,9 @@ Goal: a thin end-to-end slice. No local OCR, no sync job, no fallbacks yet.
 - [ ] Check all 10 rows by hand; note extraction errors
 
 **1c. Agent (written by me)**
-- [ ] `Tool` interface + `SearchDocsTool`, `GetDocDetailsTool`
+- [x] `Tool` interface + `SearchDocsTool`, `GetDocDetailsTool` (+ `ToolRegistry`, ID masking)
 - [ ] `AgentLoop` hand-written, console mode first, logs every step  ← *mine*
-- [ ] System prompt with the rules in `docs/technical.md`
+- [x] System prompt with the rules in `docs/technical.md` (`prompts/system.txt`)
 
 **1d. Telegram**
 - [ ] `TelegramHandler` long-polling + owner-ID allowlist

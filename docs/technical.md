@@ -172,7 +172,11 @@ Implementations: `DeepSeekClient` (M1), `GeminiClient` (evals), `OllamaClient` (
 | `list_docs` | `doc_type?: string`, `expiring_before?: date` | Matching docs sorted by date | M2 |
 | `look_at_doc` | `doc_id: int`, `question: string` | Vision model's answer about the original image | M3 |
 
-ID numbers in tool results are masked to the last 4 digits unless the tool is `send_doc`.
+ID numbers in tool results are masked to the last 4 characters unless the tool is `send_doc` (`ABCDE1234F` → `XXXXXX234F`). `doc_number` is always masked; other values, titles and summaries have PAN-shaped strings and runs of 8+ digits masked (`Masking`). Dates and amounts are left alone.
+
+Conventions (`dev.anudeep.docbot.tools`): every tool implements `Tool` (name, description, JSON-Schema parameters, `execute(argumentsJson) → JSON string`). Results are compact JSON with null values left out. `search_docs` returns a JSON array (`[]` when nothing matches). Bad arguments return `{"error": "..."}` so the model can correct itself. `ToolRegistry` only looks tools up by name; handling unknown tools and exceptions is the agent loop's job.
+
+The system prompt lives in `src/main/resources/prompts/system.txt` (`{today}` is filled in by `SystemPrompt`).
 
 ## Agent loop rules
 

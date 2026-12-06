@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 ## [Unreleased]
 
 ### Added
+- Agent tools `search_docs` and `get_doc_details` with ID masking, a tool registry and the system prompt.
 - `ingest` command: one-shot Drive folder → vision extraction → SQLite, skipping unchanged files.
 - `DriveClient` (read-only OAuth installed-app flow), `VisionExtractor`, PDF first-page rendering (PDFBox).
 - Stage 1 privacy guard: files named like a local-only type (PAN, Aadhaar, passport) are stored as stubs and never sent to a cloud model.
