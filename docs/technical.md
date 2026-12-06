@@ -5,9 +5,9 @@
 | Layer | Choice | Notes |
 |---|---|---|
 | Language / runtime | Java 21 | Records, virtual threads available |
-| Framework | Spring Boot 3 | Scheduling, config, DI |
+| Framework | Spring Boot 4.2 | Scheduling, config, DI; Jackson 3 (`tools.jackson`). See ADR 0006 |
 | LLM access | Plain HTTP behind `LlmClient` (M1–M2), Spring AI (M3) | OpenAI-compatible request format |
-| Vision + agent model | `deepseek-flash` | Accepts images; images billed as at most 384 tokens each |
+| Vision + agent model | `deepseek-flash` | Only DeepSeek model that accepts images (JPEG/PNG/GIF/WebP, not PDF); at most 1024 tokens per image; thinking mode disabled per request |
 | Comparison model | Gemini free tier | Evals only; free-tier inputs may be used for training, so no real documents |
 | Local OCR | GLM-OCR via Ollama | Milestone 2; ARM-friendly |
 | PDF text | Apache PDFBox | Digital PDFs skip OCR entirely |
@@ -19,7 +19,7 @@
 | Build / CI | Maven, GitHub Actions | |
 | Packaging | Docker (multi-arch base images), docker compose | |
 
-Dependency versions in `pom.xml` must be checked against Maven Central before first build.
+Dependency versions in `pom.xml` were checked against Maven Central on 2026-12-06. Prefer versions managed by the Spring Boot BOM; check Maven Central for anything it does not manage.
 
 ## Project layout
 
@@ -142,8 +142,11 @@ Dates are ISO-8601 or `null`. A response that does not parse is a failed extract
 public interface LlmClient {
     LlmResponse chat(List<Message> messages, List<ToolSpec> tools);   // tool calling
     String extract(byte[] image, String mimeType, String prompt);    // vision -> JSON text
+    String model();                                                  // for logs and agent_runs
 }
 ```
+
+Types (`dev.anudeep.docbot.llm`): `Message` (role + content, or assistant `toolCalls`, or tool result with `toolCallId`), `ToolCall(id, name, argumentsJson)`, `ToolSpec(name, description, parametersSchema)`, `LlmResponse(content, toolCalls, finishReason, usage)`. `DeepSeekClient` posts to `{base-url}/chat/completions` (OpenAI-compatible) and sends `"thinking": {"type": "disabled"}`. `extract` accepts JPEG/PNG/GIF/WebP only; PDFs must be rendered to images first.
 
 Implementations: `DeepSeekClient` (M1), `GeminiClient` (evals), `OllamaClient` (M2), Spring AI adapter (M3). Selected by `docbot.llm.provider`.
 

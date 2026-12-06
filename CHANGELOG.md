@@ -5,6 +5,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+- `DocumentStore`: SQLite upsert/read of documents and fields, keyword search, agent run log.
+- `LlmClient` interface, message/tool types and `DeepSeekClient` (plain HTTP, tool calling, image input).
+- SQLite connection enables foreign keys, WAL and a busy timeout.
+
+### Changed
+- Upgraded to Spring Boot 4.2.0 and Jackson 3; dependency versions verified against Maven Central (ADR 0006).
+
 ## [0.0.1] - 2026-12-06
 
 ### Added

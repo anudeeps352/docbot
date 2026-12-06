@@ -20,7 +20,7 @@ Effort assumes Claude Code generates the boilerplate while I write `AgentLoop` a
 - [x] Repo structure, docs, CLAUDE.md
 - [x] `.gitignore`, `.dockerignore`, `.editorconfig`, `.env.example`
 - [x] Dockerfile, docker-compose.yml, CI workflow
-- [ ] Verify dependency versions in `pom.xml` against Maven Central
+- [x] Verify dependency versions in `pom.xml` against Maven Central (moved to Spring Boot 4.2, ADR 0006)
 - [ ] First green CI build
 
 ## Stage 1: Ask my 10 documents (0.1.0) — CURRENT
@@ -28,9 +28,9 @@ Effort assumes Claude Code generates the boilerplate while I write `AgentLoop` a
 Goal: a thin end-to-end slice. No local OCR, no sync job, no fallbacks yet.
 
 **1a. Foundations**
-- [ ] `DocbotProperties` typed config + `application.yml`
-- [ ] SQLite schema `V1__init.sql` + `DocumentStore` (documents, doc_fields, agent_runs)
-- [ ] `LlmClient` interface + `DeepSeekClient` (chat with tools, image input)
+- [x] `DocbotProperties` typed config + `application.yml`
+- [x] SQLite schema `V1__init.sql` + `DocumentStore` (documents, doc_fields, agent_runs)
+- [x] `LlmClient` interface + `DeepSeekClient` (chat with tools, image input); tested against a fake server, not yet the live API
 
 **1b. Ingestion (one-shot command)**
 - [ ] `DriveClient`: OAuth, list folder, download file

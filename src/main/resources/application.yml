@@ -2,7 +2,8 @@ spring:
   application:
     name: docbot
   datasource:
-    url: jdbc:sqlite:${docbot.db.path}
+    # foreign_keys: SQLite ignores ON DELETE CASCADE without it. WAL + busy_timeout: sync job and agent can share the file.
+    url: jdbc:sqlite:${docbot.db.path}?foreign_keys=on&journal_mode=WAL&busy_timeout=5000
     driver-class-name: org.sqlite.JDBC
   sql:
     init:
