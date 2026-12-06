@@ -51,7 +51,7 @@ docbot/
 
 ## Configuration
 
-All settings live under `docbot.*` in `application.yml` and are overridden by environment variables (Spring relaxed binding: `docbot.llm.api-key` ← `DOCBOT_LLM_API_KEY`).
+All settings live under `docbot.*` in `application.yml` and are overridden by environment variables or, for local runs, by a `.env` file in the project folder (imported via `spring.config.import`; use relative paths there, e.g. `secrets/credentials.json`) (Spring relaxed binding: `docbot.llm.api-key` ← `DOCBOT_LLM_API_KEY`).
 
 | Env var | Required | Purpose |
 |---|---|---|
