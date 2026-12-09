@@ -41,12 +41,12 @@ Goal: a thin end-to-end slice. No local OCR, no sync job, no fallbacks yet.
 
 **1c. Agent (written by me)**
 - [x] `Tool` interface + `SearchDocsTool`, `GetDocDetailsTool` (+ `ToolRegistry`, ID masking)
-- [ ] `AgentLoop` hand-written, console mode first, logs every step  ← *mine* (guide: [guides/agent-loop.md](guides/agent-loop.md); console: `ask <question>`)
+- [ ] `AgentLoop` hand-written, console mode first, logs every step  ← *mine* (guide: [guides/agent-loop.md](guides/agent-loop.md); console: `ask <question>`) — Steps 1–4 done and working from the phone; Step 5 (unknown tool, tool errors, logging, `agent_runs`) next
 - [x] System prompt with the rules in `docs/technical.md` (`prompts/system.txt`)
 
 **1d. Telegram**
 - [x] `TelegramHandler` long-polling + owner-ID allowlist (`TelegramBot`, `TelegramBotRunner`; tested live 2026-12-06)
-- [ ] `SendDocTool` (download from Drive, send to chat) — code done; tick after a live test
+- [x] `SendDocTool` (download from Drive, send to chat; tested from the phone 2026-12-10)
 
 **1e. Evals**
 - [ ] `evals/questions.json` with 10 questions (2 about documents I don't have)
