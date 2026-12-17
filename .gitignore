@@ -22,7 +22,6 @@ client_secret*.json
 data/*
 !data/.gitkeep
 evals/questions.json
-evals/results.md
 samples/
 
 # Logs
