@@ -21,7 +21,7 @@ Effort assumes Claude Code generates the boilerplate while I write `AgentLoop` a
 - [x] `.gitignore`, `.dockerignore`, `.editorconfig`, `.env.example`
 - [x] Dockerfile, docker-compose.yml, CI workflow
 - [x] Verify dependency versions in `pom.xml` against Maven Central (moved to Spring Boot 4.2, ADR 0006)
-- [ ] First green CI build
+- [x] First green CI build (2026-12-29, GitHub Actions on `main`)
 
 ## Stage 1: Ask my 10 documents (0.1.0) — done (v0.1.0, 2026-12-17)
 
