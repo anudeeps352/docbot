@@ -7,7 +7,7 @@ Effort assumes Claude Code generates the boilerplate while I write `AgentLoop` a
 | Stage | Name | Version | Effort | Gate |
 |---|---|---|---|---|
 | 0 | Repo scaffold | 0.0.x | done | Builds in CI |
-| 1 | Ask my 10 documents | 0.1.0 | 1–2 days | "send my PAN card" works on my phone; eval baseline recorded |
+| 1 | Ask my 10 documents | 0.1.0 | done | "send my PAN card" works on my phone; eval baseline recorded |
 | 2 | Real pipeline | 0.2.0 | 2–3 days | All docs indexed; eval ≥ baseline; most files skip the paid model |
 | 3 | MCP and Spring AI | 0.3.0 | 1–2 days | Same evals pass via Spring AI; Claude Desktop finds a doc via MCP |
 | 4 | Measure and harden | 0.4.0+ | ongoing | Model comparison recorded; multi-step requests pass |
@@ -23,7 +23,7 @@ Effort assumes Claude Code generates the boilerplate while I write `AgentLoop` a
 - [x] Verify dependency versions in `pom.xml` against Maven Central (moved to Spring Boot 4.2, ADR 0006)
 - [ ] First green CI build
 
-## Stage 1: Ask my 10 documents (0.1.0) — CURRENT
+## Stage 1: Ask my 10 documents (0.1.0) — done (v0.1.0, 2026-12-17)
 
 Goal: a thin end-to-end slice. No local OCR, no sync job, no fallbacks yet.
 
@@ -53,7 +53,7 @@ Goal: a thin end-to-end slice. No local OCR, no sync job, no fallbacks yet.
 - [x] `EvalRunner` prints score + failures  ← *mine*
 - [x] Record baseline in `evals/results.md`; tag `v0.1.0`
 
-## Stage 2: Real pipeline (0.2.0)
+## Stage 2: Real pipeline (0.2.0) — CURRENT
 
 - [ ] `ExtractorRouter`: PDFBox for digital PDFs, OpenCV + GLM-OCR for scans
 - [ ] Ollama service in compose (`--profile ocr`), model pulled
