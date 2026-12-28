@@ -30,7 +30,7 @@ Goal: a thin end-to-end slice. No local OCR, no sync job, no fallbacks yet.
 **1a. Foundations**
 - [x] `DocbotProperties` typed config + `application.yml`
 - [x] SQLite schema `V1__init.sql` + `DocumentStore` (documents, doc_fields, agent_runs)
-- [x] `LlmClient` interface + `DeepSeekClient` (chat with tools, image input); tested against a fake server, not yet the live API
+- [x] `LlmClient` interface + `DeepSeekClient` (chat with tools, image input); used live for ingest and the agent
 
 **1b. Ingestion (one-shot command)**
 - [x] `DriveClient`: OAuth, list folder, download file
